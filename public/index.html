@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop Yield & Optimization | Precision Agriculture AI</title>
+  
+  <!-- Modern Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-sidebar: #0b1120;
+      --bg-card: rgba(17, 24, 39, 0.75);
+      --bg-card-hover: rgba(24, 34, 53, 0.9);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(16, 185, 129, 0.3);
+      --emerald-primary: #10b981;
+      --emerald-light: #34d399;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --blue-accent: #38bdf8;
+      --amber-accent: #fbbf24;
+      --purple-accent: #a855f7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --sidebar-width: 270px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-main);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--emerald-primary); }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 50;
+      position: relative;
+    }
+
+    .brand-section {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 0 20px var(--emerald-glow);
+    }
+
+    .brand-text h2 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #ffffff, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald-light);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-category {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      padding: 12px 12px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .nav-item i {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0.04));
+      color: var(--emerald-light);
+      border-left: 3px solid var(--emerald-primary);
+      box-shadow: inset 0 0 15px rgba(16, 185, 129, 0.08);
+    }
+
+    .nav-item.active i {
+      color: var(--emerald-primary);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald-light);
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .system-health {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--emerald-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--emerald-primary);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.4; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0.4; transform: scale(0.9); }
+    }
+
+    /* ================= MAIN CONTENT VIEWPORT ================= */
+    .app-main {
+      flex: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.07), transparent 45%),
+                  radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.05), transparent 45%),
+                  var(--bg-base);
+    }
+
+    /* Header Bar */
+    .top-header {
+      height: 68px;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(11, 17, 32, 0.75);
+      backdrop-filter: blur(16px);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+
+    .header-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .header-breadcrumb span {
+      color: var(--text-dim);
+    }
+
+    .header-breadcrumb strong {
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 2px 10px var(--emerald-glow);
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Scrollable Canvas */
+    .viewport-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 36px 60px;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out forwards;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= KPI STATS CARDS ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px var(--emerald-glow);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--emerald-primary);
+      opacity: 0.8;
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .kpi-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .kpi-trend-up { color: var(--emerald-light); }
+    .kpi-subtext { color: var(--text-dim); }
+
+    /* ================= SECTION GRIDS & CARDS ================= */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 22px;
+      margin-bottom: 26px;
+    }
+
+    .grid-col-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 26px;
+    }
+
+    .grid-col-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 26px;
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-title-row h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title-row h3 i {
+      color: var(--emerald-primary);
+    }
+
+    .card-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Chart Containers */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+
+    /* ================= PREDICTION STUDIO ================= */
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 26px;
+    }
+
+    .form-preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-chip:hover {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--emerald-primary);
+      color: var(--emerald-light);
+    }
+
+    .form-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--emerald-light);
+      margin: 16px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-wrapper label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .input-wrapper label span.hint {
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+
+    .custom-input, .custom-select {
+      background: #090e1a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .custom-input:focus, .custom-select:focus {
+      border-color: var(--emerald-primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+      background: #0d1526;
+    }
+
+    /* Range slider with live bubble */
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .custom-slider {
+      flex: 1;
+      accent-color: var(--emerald-primary);
+      cursor: pointer;
+    }
+
+    .slider-val-box {
+      min-width: 65px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--emerald-light);
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Output Results Hero */
+    .results-hero-card {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 30px rgba(16, 185, 129, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald-light);
+      align-self: flex-start;
+    }
+
+    .hero-yield-display {
+      text-align: center;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-yield-num {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      text-shadow: 0 0 25px var(--emerald-glow);
+    }
+
+    .hero-yield-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--emerald-light);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .telemetry-tile {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .telemetry-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .telemetry-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .risk-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+    }
+
+    /* ================= DATA TABLES ================= */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .enterprise-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .enterprise-table th {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .enterprise-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .enterprise-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald-light);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Pagination */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .page-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* MLOps Flow Diagram */
+    .pipeline-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      gap: 16px;
+    }
+
+    .pipeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 140px;
+    }
+
+    .pipeline-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--emerald-light);
+      margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+
+    .pipeline-step:hover .pipeline-icon {
+      border-color: var(--emerald-primary);
+      transform: scale(1.08);
+      box-shadow: 0 0 15px var(--emerald-glow);
+    }
+
+    .pipeline-step h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .pipeline-step p {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .pipeline-arrow {
+      color: var(--text-dim);
+      font-size: 18px;
+    }
+
+    /* Code Block styling */
+    .code-preview {
+      background: #070b14;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: #38bdf8;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--emerald-primary);
+      color: #000;
+    }
+
+    /* Toast Notification */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      border: 1px solid var(--emerald-primary);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: none;
+      z-index: 999;
+      animation: fadeIn 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand-section">
+      <div class="brand-icon">
+        <i class="fa-solid fa-wheat-awn"></i>
+      </div>
+      <div class="brand-text">
+        <h2 style="font-size:14.5px; line-height:1.25;">Crop Yield & Optimization</h2>
+        <p>AI Decision System</p>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <div class="nav-category">Command Center</div>
+      <a class="nav-item active" onclick="switchTab('overview', this)">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Executive Dashboard</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('predict', this)">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>AI Yield Studio</span>
+        <span class="nav-badge">RF-Core</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('recommend', this)">
+        <i class="fa-solid fa-seedling"></i>
+        <span>Crop Recommendation</span>
+      </a>
+
+      <div class="nav-category">Data & Telemetry</div>
+      <a class="nav-item" onclick="switchTab('explorer', this)">
+        <i class="fa-solid fa-database"></i>
+        <span>Dataset Explorer</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('history', this)">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Prediction Audit Trail</span>
+      </a>
+
+      <div class="nav-category">Engineering & Specs</div>
+      <a class="nav-item" onclick="switchTab('mlops', this)">
+        <i class="fa-solid fa-microchip"></i>
+        <span>Model & Architecture</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('api', this)">
+        <i class="fa-solid fa-code"></i>
+        <span>REST API Sandbox</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="system-health">
+        <div class="pulse-dot"></div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:#fff;">Random Forest Active</div>
+          <div style="font-size:11px; color:var(--emerald-light);">R² 98.03% | 19.6k Records</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN APP CANVAS ================= -->
+  <main class="app-main">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-breadcrumb">
+        <span>Platform</span>
+        <i class="fa-solid fa-chevron-right" style="font-size:10px; color:var(--text-dim);"></i>
+        <strong id="breadcrumb-title">Executive Dashboard</strong>
+      </div>
+
+      <div class="header-actions">
+        <div class="stat-pill">
+          <i class="fa-solid fa-bolt" style="color:#f59e0b;"></i>
+          <span>Latency: <strong style="color:#fff;">~3.2ms</strong></span>
+        </div>
+        <div class="stat-pill">
+          <i class="fa-solid fa-server" style="color:var(--emerald-light);"></i>
+          <span>Node.js v24 In-Memory</span>
+        </div>
+        <button class="btn-gradient" onclick="switchTab('predict', document.querySelectorAll('.nav-item')[1])">
+          <i class="fa-solid fa-plus"></i>
+          <span>New Simulation</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Viewport -->
+    <div class="viewport-container">
+
+      <!-- ================= 1. EXECUTIVE DASHBOARD ================= -->
+      <section id="view-overview" class="page-view active">
+        <!-- KPI Cards Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Validated Records</span>
+              <div class="kpi-icon-box"><i class="fa-solid fa-database"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-records">19,689</div>
+            <div class="kpi-footer">
+              <i class="fa-solid fa-arrow-trend-up kpi-trend-up"></i>
+              <span class="kpi-trend-up">100%</span>
+              <span class="kpi-subtext">Cleaned & Encoded</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Model R² Accuracy</span>
+              <div class="kpi-icon-box"><i class="fa-solid fa-bullseye"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-r2">98.03%</div>
+            <div class="kpi-footer">
+              <span class="kpi-trend-up">MAE: 6.91</span>
+              <span class="kpi-subtext">| RMSE: 101.34</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">National Crops</span>
+              <div class="kpi-icon-box"><i class="fa-solid fa-wheat-awn"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-crops">55</div>
+            <div class="kpi-footer">
+              <span class="kpi-subtext">Major food & commercial</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Agro-Climatic States</span>
+              <div class="kpi-icon-box"><i class="fa-solid fa-map-location-dot"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-states">30</div>
+            <div class="kpi-footer">
+              <span class="kpi-subtext">Covering Pan-India Zones</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">National Avg Yield</span>
+              <div class="kpi-icon-box"><i class="fa-solid fa-chart-line"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-yield">79.95</div>
+            <div class="kpi-footer">
+              <span class="kpi-subtext">Quintals / Hectare</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="dashboard-grid">
+          <!-- Top Crops Chart -->
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-chart-bar"></i> Top High-Yield Crops (National Benchmarks)</h3>
+              <span class="card-badge">Quintals / Ha</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="topCropsChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Feature Importance Chart -->
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-brain"></i> Feature Decision Weights</h3>
+              <span class="card-badge">RF Gini Importance</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="featureChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Charts Grid -->
+        <div class="grid-col-2">
+          <!-- State Performance Chart -->
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-earth-asia"></i> State-wise Productivity Index</h3>
+              <span class="card-badge">Top 8 Agronomic States</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="stateChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Seasonal Distribution Chart -->
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-cloud-sun-rain"></i> Cropping Season Dynamics</h3>
+              <span class="card-badge">Dataset Ratio</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="seasonChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. AI YIELD PREDICTION STUDIO ================= -->
+      <section id="view-predict" class="page-view">
+        <div class="studio-layout">
+          <!-- Input Controls Form -->
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-sliders"></i> Agro-Ecological Simulation Parameters</h3>
+              <span class="card-badge">In-Memory Inference Engine</span>
+            </div>
+
+            <!-- Presets Bar -->
+            <div class="form-preset-bar">
+              <span style="font-size:11.5px; font-weight:700; color:var(--text-dim); text-transform:uppercase;">Quick Presets:</span>
+              <button type="button" class="preset-chip" onclick="applyPreset('Rice', 'Punjab', 'Kharif', 120, 1100, 6500, 75)">🌾 Punjab Rice</button>
+              <button type="button" class="preset-chip" onclick="applyPreset('Wheat', 'Haryana', 'Rabi', 150, 750, 8000, 85)">🥖 Haryana Wheat</button>
+              <button type="button" class="preset-chip" onclick="applyPreset('Cotton', 'Gujarat', 'Kharif', 80, 850, 4800, 110)">🧵 Gujarat Cotton</button>
+              <button type="button" class="preset-chip" onclick="applyPreset('Sugarcane', 'Uttar Pradesh', 'Whole Year', 200, 1350, 12000, 140)">🍬 UP Sugarcane</button>
+            </div>
+
+            <form id="prediction-form">
+              <!-- Category 1: Geography & Time -->
+              <div class="form-group-title"><i class="fa-solid fa-map-pin"></i> 1. Spatial & Temporal Coordinates</div>
+              <div class="input-grid-2">
+                <div class="input-wrapper">
+                  <label for="input-crop">Crop Species <span class="hint">55 available</span></label>
+                  <select id="input-crop" class="custom-select" required></select>
+                </div>
+                <div class="input-wrapper">
+                  <label for="input-state">State / Territory <span class="hint">Agro-climatic</span></label>
+                  <select id="input-state" class="custom-select" required></select>
+                </div>
+              </div>
+
+              <div class="input-grid-2" style="margin-top:12px;">
+                <div class="input-wrapper">
+                  <label for="input-season">Cropping Season</label>
+                  <select id="input-season" class="custom-select" required></select>
+                </div>
+                <div class="input-wrapper">
+                  <label for="input-year">Crop Year <span class="hint">Baseline</span></label>
+                  <input type="number" id="input-year" class="custom-input" value="2022" min="1995" max="2035" required />
+                </div>
+              </div>
+
+              <!-- Category 2: Land & Climate -->
+              <div class="form-group-title" style="margin-top:22px;"><i class="fa-solid fa-cloud-rain"></i> 2. Land & Hydrological Profile</div>
+              <div class="input-grid-2">
+                <div class="input-wrapper">
+                  <label for="input-area">Cultivated Land Area (Hectares)</label>
+                  <input type="number" step="any" id="input-area" class="custom-input" value="100" min="0.1" required />
+                </div>
+                <div class="input-wrapper">
+                  <label for="input-rainfall">Annual Rainfall (mm) <span class="hint" id="rainfall-meter">1,000 mm</span></label>
+                  <div class="slider-container">
+                    <input type="range" id="input-rainfall-slider" class="custom-slider" min="200" max="3500" value="1000" oninput="syncRainfall(this.value)" />
+                    <input type="number" id="input-rainfall" class="slider-val-box" value="1000" min="100" max="5000" oninput="syncRainfallSlider(this.value)" required />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Category 3: Agro-Chemical Inputs -->
+              <div class="form-group-title" style="margin-top:22px;"><i class="fa-solid fa-flask"></i> 3. Agro-Chemical Nutrient Dosage</div>
+              <div class="input-grid-2">
+                <div class="input-wrapper">
+                  <label for="input-fertilizer">Fertilizer (Total kg)</label>
+                  <input type="number" step="any" id="input-fertilizer" class="custom-input" value="5000" min="0" required />
+                </div>
+                <div class="input-wrapper">
+                  <label for="input-pesticide">Pesticide (Total kg)</label>
+                  <input type="number" step="any" id="input-pesticide" class="custom-input" value="65" min="0" required />
+                </div>
+              </div>
+
+              <div style="margin-top:26px;">
+                <button type="submit" class="btn-gradient" style="width:100%; justify-content:center; padding:13px; font-size:15px;">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>Execute Random Forest Prediction</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Output Results Hero Card -->
+          <div class="results-hero-card" id="output-hero">
+            <div class="hero-stat-badge">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>High Precision Ensemble Output</span>
+            </div>
+
+            <div class="hero-yield-display">
+              <div class="hero-yield-num" id="display-yield">--</div>
+              <div class="hero-yield-label">Predicted Yield (Quintals / Hectare)</div>
+            </div>
+
+            <!-- Telemetry Matrix -->
+            <div class="telemetry-grid">
+              <div class="telemetry-tile">
+                <div class="telemetry-title">Estimated Total Production</div>
+                <div class="telemetry-value" id="display-production">-- Quintals</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-title">Projected Economic Valuation</div>
+                <div class="telemetry-value" id="display-revenue" style="color:#38bdf8;">--</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-title">95% Confidence Interval</div>
+                <div class="telemetry-value" id="display-confidence" style="font-size:15px; color:#fbbf24;">--</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-title">Fertilizer Dosage Intensity</div>
+                <div class="telemetry-value" id="display-fert-intensity">-- kg/ha</div>
+              </div>
+            </div>
+
+            <!-- Climate Risk Meter -->
+            <div class="risk-indicator" id="display-risk-box">
+              <i class="fa-solid fa-droplet" style="color:var(--blue-accent); font-size:18px;"></i>
+              <div>
+                <div style="font-size:11px; color:var(--text-dim); text-transform:uppercase;">Moisture & Climatic Risk</div>
+                <div id="display-risk" style="color:#fff; font-weight:700;">Awaiting Simulation Run</div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:auto;">
+              <button type="button" class="btn-outline" style="flex:1; justify-content:center;" onclick="copyPrediction()">
+                <i class="fa-solid fa-copy"></i> Copy Result
+              </button>
+              <button type="button" class="btn-outline" style="flex:1; justify-content:center;" onclick="switchTab('history', document.querySelectorAll('.nav-item')[4])">
+                <i class="fa-solid fa-list-check"></i> View History
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. CROP RECOMMENDATION ENGINE ================= -->
+      <section id="view-recommend" class="page-view">
+        <div class="surface-card" style="margin-bottom:24px;">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-seedling"></i> Spatial Agro-Suitability & Crop Recommendation Matrix</h3>
+            <span class="card-badge">Historical Yield Maximizer</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:13.5px; margin-bottom:18px;">
+            Filter by geographic territory and agro-ecological season to query the database and identify the top high-performing crop varieties with validated historical productivity.
+          </p>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:16px; align-items:flex-end;">
+            <div class="input-wrapper">
+              <label for="rec-state">Target State / Union Territory</label>
+              <select id="rec-state" class="custom-select"></select>
+            </div>
+            <div class="input-wrapper">
+              <label for="rec-season">Target Cropping Season</label>
+              <select id="rec-season" class="custom-select"></select>
+            </div>
+            <button type="button" class="btn-gradient" style="padding:11px 24px; height:44px;" onclick="loadRecommendations()">
+              <i class="fa-solid fa-magnifying-glass"></i> Analyze Suitability
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-col-2">
+          <!-- Recommendation Table -->
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-ranking-star"></i> Recommended Varieties</h3>
+              <span class="card-badge" id="rec-count-badge">Top 5 Choices</span>
+            </div>
+            <div class="table-container">
+              <table class="enterprise-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Crop Variety</th>
+                    <th>Avg Historical Yield</th>
+                    <th>Sample Records</th>
+                  </tr>
+                </thead>
+                <tbody id="rec-tbody">
+                  <tr><td colspan="4" style="text-align:center; color:var(--text-dim); padding:24px;">Select State & Season and click 'Analyze Suitability'.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Recommendation Chart -->
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-chart-column"></i> Comparative Potential Yield</h3>
+              <span class="card-badge">Quintals / Ha</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="recChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. DATASET EXPLORER ================= -->
+      <section id="view-explorer" class="page-view">
+        <div class="surface-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-database"></i> Agricultural Telemetry Dataset Explorer</h3>
+            <div style="display:flex; gap:10px;">
+              <button class="btn-outline" onclick="exportFilteredCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+              <button class="btn-outline" onclick="exportFilteredJSON()"><i class="fa-solid fa-file-code"></i> Export JSON</button>
+            </div>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:12px; margin-bottom:18px;">
+            <input type="text" id="ds-search" class="custom-input" placeholder="Search crops, states, seasons..." onkeyup="debounceDatasetSearch()" />
+            <select id="ds-filter-crop" class="custom-select" onchange="fetchDataset(1)"><option value="">All Crops</option></select>
+            <select id="ds-filter-state" class="custom-select" onchange="fetchDataset(1)"><option value="">All States</option></select>
+            <select id="ds-filter-season" class="custom-select" onchange="fetchDataset(1)"><option value="">All Seasons</option></select>
+          </div>
+
+          <div class="table-container">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Crop</th>
+                  <th>State</th>
+                  <th>Season</th>
+                  <th>Year</th>
+                  <th>Area (Ha)</th>
+                  <th>Rainfall (mm)</th>
+                  <th>Fertilizer (kg)</th>
+                  <th>Pesticide (kg)</th>
+                  <th>Yield (Q/Ha)</th>
+                </tr>
+              </thead>
+              <tbody id="dataset-tbody">
+                <tr><td colspan="9" style="text-align:center; padding:30px;">Loading agricultural records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <div id="ds-page-info">Showing records 1 - 20 of 19,689</div>
+            <div class="page-controls">
+              <button class="btn-outline" id="ds-btn-prev" onclick="changeDatasetPage(-1)"><i class="fa-solid fa-chevron-left"></i> Prev</button>
+              <button class="btn-outline" id="ds-btn-next" onclick="changeDatasetPage(1)">Next <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. AUDIT TRAIL / PREDICTION HISTORY ================= -->
+      <section id="view-history" class="page-view">
+        <div class="surface-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Live Prediction Audit Trail & Telemetry Logs</h3>
+            <button class="btn-outline" onclick="clearHistory()"><i class="fa-solid fa-trash"></i> Clear Audit Log</button>
+          </div>
+
+          <div class="table-container">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Crop</th>
+                  <th>Territory</th>
+                  <th>Season</th>
+                  <th>Area</th>
+                  <th>Rainfall</th>
+                  <th>Predicted Yield</th>
+                  <th>Est. Production</th>
+                  <th>Climate Risk</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-dim);">No predictions recorded yet. Run a simulation in AI Yield Studio!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 6. MLOPS & MODEL ARCHITECTURE ================= -->
+      <section id="view-mlops" class="page-view">
+        <!-- Pipeline Diagram -->
+        <div class="pipeline-diagram">
+          <div class="pipeline-step">
+            <div class="pipeline-icon"><i class="fa-solid fa-file-csv"></i></div>
+            <h4>CSV Ingestion</h4>
+            <p>19,689 Multi-zone Rows</p>
+          </div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-step">
+            <div class="pipeline-icon"><i class="fa-solid fa-filter"></i></div>
+            <h4>Preprocessing</h4>
+            <p>Categorical Encoding</p>
+          </div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-step">
+            <div class="pipeline-icon"><i class="fa-solid fa-shuffle"></i></div>
+            <h4>Seeded Split</h4>
+            <p>80/20 Train-Test (RNG 42)</p>
+          </div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-step">
+            <div class="pipeline-icon"><i class="fa-solid fa-tree"></i></div>
+            <h4>Random Forest</h4>
+            <p>25 Decision Trees (Depth 14)</p>
+          </div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-step">
+            <div class="pipeline-icon"><i class="fa-solid fa-bolt"></i></div>
+            <h4>In-Memory REST</h4>
+            <p>Sub-4ms Express Inference</p>
+          </div>
+        </div>
+
+        <!-- MLOps Performance Metrics -->
+        <div class="grid-col-3">
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-gauge-high"></i> Model Error Metrics</h3>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between;">
+                  <span>Coefficient of Determination (R²)</span>
+                  <strong style="color:var(--emerald-light);" id="m-r2">98.03%</strong>
+                </div>
+                <div style="background:rgba(255,255,255,0.08); height:6px; border-radius:4px; margin-top:6px; overflow:hidden;">
+                  <div style="background:var(--emerald-primary); width:98%; height:100%;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between;">
+                  <span>Mean Absolute Error (MAE)</span>
+                  <strong style="color:#fff;" id="m-mae">6.9126 Q/Ha</strong>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between;">
+                  <span>Root Mean Squared Error (RMSE)</span>
+                  <strong style="color:#fff;" id="m-rmse">101.3401</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-cubes-stacked"></i> Training Hyperparameters</h3>
+            </div>
+            <div style="font-size:13px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:var(--text-muted);">Ensemble Trees (nEstimators):</span>
+                <strong>25 Decoupled Trees</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:var(--text-muted);">Max Tree Depth:</span>
+                <strong>14 Levels</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:var(--text-muted);">Min Samples Leaf:</span>
+                <strong>4 Samples</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:var(--text-muted);">Sample Ratio / Bagging:</span>
+                <strong>80% Subsample</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">Feature Subsample Ratio:</span>
+                <strong>0.75 (Max Features)</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-server"></i> System Architecture</h3>
+            </div>
+            <div style="font-size:13px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:var(--text-muted);">Runtime:</span>
+                <strong style="color:var(--emerald-light);">Pure Node.js (Zero Python Dep)</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:var(--text-muted);">Model Serialization:</span>
+                <strong>Custom JSON AST</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:var(--text-muted);">Cold Start Inference:</span>
+                <strong>< 5ms In-Memory</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">Memory Footprint:</span>
+                <strong>~45 MB Heap</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7. REST API SANDBOX ================= -->
+      <section id="view-api" class="page-view">
+        <div class="surface-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-code"></i> Live REST API Developer Sandbox</h3>
+            <span class="card-badge">RESTful JSON Specification</span>
+          </div>
+
+          <div class="grid-col-2">
+            <div>
+              <h4 style="font-size:13px; font-weight:700; color:var(--emerald-light); margin-bottom:10px;">POST /api/predict</h4>
+              <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+                Accepts agricultural coordinates and returns predicted yield, confidence intervals, and economic indicators.
+              </p>
+
+              <div class="code-preview">
+                <button class="copy-btn" onclick="copyCode('code-curl')"><i class="fa-regular fa-copy"></i> Copy cURL</button>
+<pre id="code-curl">curl -X POST http://localhost:3000/api/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "Crop": "Rice",
+    "Crop_Year": 2022,
+    "Season": "Kharif",
+    "State": "Punjab",
+    "Area": 100,
+    "Annual_Rainfall": 1100,
+    "Fertilizer": 6500,
+    "Pesticide": 75
+  }'</pre>
+              </div>
+            </div>
+
+            <div>
+              <h4 style="font-size:13px; font-weight:700; color:#38bdf8; margin-bottom:10px;">JavaScript (Node.js / Browser) Client</h4>
+              <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+                Zero-dependency asynchronous fetch snippet for web or mobile frontend integration.
+              </p>
+
+              <div class="code-preview">
+                <button class="copy-btn" onclick="copyCode('code-js')"><i class="fa-regular fa-copy"></i> Copy JS</button>
+<pre id="code-js">const response = await fetch('/api/predict', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    Crop: 'Wheat',
+    Crop_Year: 2022,
+    Season: 'Rabi',
+    State: 'Haryana',
+    Area: 150,
+    Annual_Rainfall: 750,
+    Fertilizer: 8000,
+    Pesticide: 85
+  })
+});
+const result = await response.json();
+console.log("Predicted Yield:", result.Predicted_Yield);</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast-msg"></div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // State Variables
+    let globalOverview = null;
+    let chartTopCrops = null;
+    let chartFeature = null;
+    let chartState = null;
+    let chartSeason = null;
+    let chartRec = null;
+    let datasetPage = 1;
+    let datasetLimit = 20;
+    let datasetTotalPages = 1;
+    let searchDebounceTimer = null;
+
+    // Tab Navigation
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.add('active');
+      if (el) el.classList.add('active');
+
+      const titleMap = {
+        overview: 'Executive Dashboard',
+        predict: 'AI Yield Simulation Studio',
+        recommend: 'Spatial Crop Recommendation',
+        explorer: 'Dataset Explorer & Filter',
+        history: 'Audit Trail & Telemetry',
+        mlops: 'Model & Architecture',
+        api: 'REST API Developer Sandbox'
+      };
+      document.getElementById('breadcrumb-title').textContent = titleMap[tabId] || 'Command Center';
+
+      if (tabId === 'history') loadHistory();
+      if (tabId === 'explorer' && !window.datasetLoaded) {
+        fetchDataset(1);
+        window.datasetLoaded = true;
+      }
+      if (tabId === 'mlops') loadMetrics();
+    }
+
+    // Toast Notification helper
+    function showToast(text) {
+      const toast = document.getElementById('toast-msg');
+      toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--emerald-light); margin-right:8px;"></i> ${text}`;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    // Synchronize Rainfall Slider & Number Box
+    function syncRainfall(val) {
+      document.getElementById('input-rainfall').value = val;
+      updateRainfallMeter(val);
+    }
+    function syncRainfallSlider(val) {
+      document.getElementById('input-rainfall-slider').value = val;
+      updateRainfallMeter(val);
+    }
+    function updateRainfallMeter(val) {
+      document.getElementById('rainfall-meter').textContent = `${Number(val).toLocaleString()} mm`;
+    }
+
+    // Apply Presets
+    function applyPreset(crop, state, season, area, rainfall, fert, pest) {
+      document.getElementById('input-crop').value = crop;
+      document.getElementById('input-state').value = state;
+      document.getElementById('input-season').value = season;
+      document.getElementById('input-area').value = area;
+      document.getElementById('input-rainfall').value = rainfall;
+      document.getElementById('input-rainfall-slider').value = rainfall;
+      document.getElementById('input-fertilizer').value = fert;
+      document.getElementById('input-pesticide').value = pest;
+      updateRainfallMeter(rainfall);
+      showToast(`Loaded preset for ${state} ${crop}`);
+    }
+
+    // Initialize App Data
+    async function init() {
+      try {
+        const res = await fetch('/api/overview');
+        if (!res.ok) throw new Error('Failed to load overview data');
+        const data = await res.json();
+        globalOverview = data;
+
+        // Fill KPIs
+        document.getElementById('kpi-records').textContent = data.totalRecords.toLocaleString();
+        document.getElementById('kpi-crops').textContent = data.totalCrops;
+        document.getElementById('kpi-states').textContent = data.totalStates;
+        document.getElementById('kpi-yield').textContent = data.avgYield;
+
+        // Fill Dropdowns
+        const fill = (id, list) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = list.map(item => `<option value="${item}">${item}</option>`).join('');
+        };
+
+        fill('input-crop', data.options.crops);
+        fill('input-state', data.options.states);
+        fill('input-season', data.options.seasons);
+
+        fill('rec-state', data.options.states);
+        fill('rec-season', data.options.seasons);
+
+        // Fill explorer filters
+        const cropFilter = document.getElementById('ds-filter-crop');
+        if (cropFilter) {
+          cropFilter.innerHTML = '<option value="">All Crops</option>' + data.options.crops.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+        const stateFilter = document.getElementById('ds-filter-state');
+        if (stateFilter) {
+          stateFilter.innerHTML = '<option value="">All States</option>' + data.options.states.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+        const seasonFilter = document.getElementById('ds-filter-season');
+        if (seasonFilter) {
+          seasonFilter.innerHTML = '<option value="">All Seasons</option>' + data.options.seasons.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        // Render Overview Charts
+        renderCharts(data);
+
+      } catch (err) {
+        console.error("Initialization error:", err);
+      }
+    }
+
+    // Chart.js Visualizations
+    function renderCharts(data) {
+      // 1. Top Crops Chart
+      const ctxTop = document.getElementById('topCropsChart');
+      if (ctxTop && data.topCrops) {
+        chartTopCrops = new Chart(ctxTop, {
+          type: 'bar',
+          data: {
+            labels: data.topCrops.map(c => c.crop),
+            datasets: [{
+              label: 'Avg Yield (Q/Ha)',
+              data: data.topCrops.map(c => c.avgYield),
+              backgroundColor: 'rgba(16, 185, 129, 0.75)',
+              borderColor: '#10b981',
+              borderWidth: 1.5,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { backgroundColor: '#0f172a', titleColor: '#10b981' }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 10.5 } }, grid: { display: false } },
+              y: {
+                type: 'logarithmic',
+                ticks: {
+                  color: '#94a3b8',
+                  font: { size: 10.5 },
+                  callback: function(value) {
+                    if ([10, 50, 100, 500, 1000, 5000, 10000].includes(Number(value))) {
+                      return Number(value).toLocaleString();
+                    }
+                    return null;
+                  }
+                },
+                grid: { color: 'rgba(255,255,255,0.06)' }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Feature Importance Chart
+      const ctxFeat = document.getElementById('featureChart');
+      if (ctxFeat && data.featureImportance) {
+        chartFeature = new Chart(ctxFeat, {
+          type: 'bar',
+          data: {
+            labels: data.featureImportance.map(f => f.feature),
+            datasets: [{
+              label: 'Contribution %',
+              data: data.featureImportance.map(f => f.importance),
+              backgroundColor: [
+                '#10b981', '#34d399', '#38bdf8', '#818cf8',
+                '#fbbf24', '#f87171', '#c084fc', '#94a3b8'
+              ],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+              y: { ticks: { color: '#e2e8f0', font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 3. State Performance Chart
+      const ctxState = document.getElementById('stateChart');
+      if (ctxState && data.topStates) {
+        chartState = new Chart(ctxState, {
+          type: 'bar',
+          data: {
+            labels: data.topStates.slice(0, 8).map(s => s.state),
+            datasets: [{
+              label: 'Avg Yield',
+              data: data.topStates.slice(0, 8).map(s => s.avgYield),
+              backgroundColor: 'rgba(56, 189, 248, 0.75)',
+              borderColor: '#38bdf8',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+            }
+          }
+        });
+      }
+
+      // 4. Season Distribution Chart
+      const ctxSeason = document.getElementById('seasonChart');
+      if (ctxSeason && data.seasonBreakdown) {
+        chartSeason = new Chart(ctxSeason, {
+          type: 'doughnut',
+          data: {
+            labels: data.seasonBreakdown.map(s => s.season),
+            datasets: [{
+              data: data.seasonBreakdown.map(s => s.records),
+              backgroundColor: ['#10b981', '#38bdf8', '#fbbf24', '#f87171', '#a855f7', '#64748b'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { color: '#e2e8f0', font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    // Handle Prediction Form Submission
+    document.getElementById('prediction-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        Crop: document.getElementById('input-crop').value,
+        State: document.getElementById('input-state').value,
+        Season: document.getElementById('input-season').value,
+        Crop_Year: document.getElementById('input-year').value,
+        Area: document.getElementById('input-area').value,
+        Annual_Rainfall: document.getElementById('input-rainfall').value,
+        Fertilizer: document.getElementById('input-fertilizer').value,
+        Pesticide: document.getElementById('input-pesticide').value
+      };
+
+      try {
+        const res = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Prediction calculation failed.');
+
+        // Update Hero Result Card
+        document.getElementById('display-yield').textContent = `${result.Predicted_Yield.toFixed(2)}`;
+        document.getElementById('display-production').textContent = `${result.Total_Production.toLocaleString()} Q`;
+        document.getElementById('display-revenue').textContent = `₹ ${(result.Estimated_Revenue / 100000).toFixed(2)} Lakhs`;
+        document.getElementById('display-confidence').textContent = `± 3.5 [${result.Confidence_Range}]`;
+        document.getElementById('display-fert-intensity').textContent = `${result.Fertilizer_Intensity} kg/ha`;
+        document.getElementById('display-risk').textContent = result.Climate_Risk;
+
+        const riskBox = document.getElementById('display-risk-box');
+        if (result.Climate_Risk.includes('High')) {
+          riskBox.style.borderColor = '#f87171';
+        } else if (result.Climate_Risk.includes('Moderate')) {
+          riskBox.style.borderColor = '#fbbf24';
+        } else {
+          riskBox.style.borderColor = '#10b981';
+        }
+
+        showToast(`Simulation complete: ${result.Crop} yield estimated at ${result.Predicted_Yield} Q/Ha`);
+
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    // Copy Prediction Result
+    function copyPrediction() {
+      const y = document.getElementById('display-yield').textContent;
+      const p = document.getElementById('display-production').textContent;
+      const r = document.getElementById('display-revenue').textContent;
+      if (y === '--') {
+        showToast('Run a simulation first to copy results!');
+        return;
+      }
+      navigator.clipboard.writeText(`Crop Yield & Optimization Simulation: Yield = ${y} Q/Ha | Total Production = ${p} | Estimated Market Value = ${r}`);
+      showToast('Copied simulation summary to clipboard!');
+    }
+
+    // Recommendation Engine Handler
+    async function loadRecommendations() {
+      const state = encodeURIComponent(document.getElementById('rec-state').value);
+      const season = encodeURIComponent(document.getElementById('rec-season').value);
+      try {
+        const res = await fetch(`/api/recommend?state=${state}&season=${season}`);
+        const list = await res.json();
+        if (!res.ok) throw new Error(list.error || 'Failed to load recommendations.');
+
+        const tbody = document.getElementById('rec-tbody');
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">No historical data found for this combination.</td></tr>`;
+          if (chartRec) chartRec.destroy();
+          return;
+        }
+
+        tbody.innerHTML = list.map((item, idx) => `
+          <tr>
+            <td><span class="tag-pill">#${idx + 1}</span></td>
+            <td><strong style="color:#fff;">${item.Crop}</strong></td>
+            <td><span style="color:var(--emerald-light); font-weight:700;">${item.Average_Yield} Q/Ha</span></td>
+            <td>${item.Records} samples</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('rec-count-badge').textContent = `${list.length} Recommended Varieties`;
+
+        // Update recommendation chart
+        const ctx = document.getElementById('recChart');
+        if (chartRec) chartRec.destroy();
+        chartRec = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: list.map(i => i.Crop),
+            datasets: [{
+              label: 'Average Historical Yield (Q/Ha)',
+              data: list.map(i => i.Average_Yield),
+              backgroundColor: 'rgba(16, 185, 129, 0.8)',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+            }
+          }
+        });
+
+        showToast(`Analyzed ${list.length} viable crop options for ${decodeURIComponent(state)}`);
+
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Dataset Explorer Pagination & Search
+    function debounceDatasetSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => { fetchDataset(1); }, 350);
+    }
+
+    async function fetchDataset(page = 1) {
+      datasetPage = page;
+      const search = encodeURIComponent(document.getElementById('ds-search').value || '');
+      const crop = encodeURIComponent(document.getElementById('ds-filter-crop').value || '');
+      const state = encodeURIComponent(document.getElementById('ds-filter-state').value || '');
+      const season = encodeURIComponent(document.getElementById('ds-filter-season').value || '');
+
+      const tbody = document.getElementById('dataset-tbody');
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px;">Filtering database...</td></tr>`;
+
+      try {
+        const res = await fetch(`/api/dataset?page=${page}&limit=${datasetLimit}&search=${search}&crop=${crop}&state=${state}&season=${season}`);
+        const json = await res.json();
+        datasetTotalPages = json.totalPages || 1;
+
+        if (!json.data || !json.data.length) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-dim);">No matching records found.</td></tr>`;
+          document.getElementById('ds-page-info').textContent = 'Showing 0 records';
+          return;
+        }
+
+        tbody.innerHTML = json.data.map(r => `
+          <tr>
+            <td><strong>${r.Crop}</strong></td>
+            <td>${r.State}</td>
+            <td><span class="tag-pill">${r.Season}</span></td>
+            <td>${r.Crop_Year}</td>
+            <td>${r.Area.toLocaleString()}</td>
+            <td>${r.Annual_Rainfall} mm</td>
+            <td>${r.Fertilizer.toLocaleString()}</td>
+            <td>${r.Pesticide}</td>
+            <td><strong style="color:var(--emerald-light);">${r.Yield.toFixed(2)}</strong></td>
+          </tr>
+        `).join('');
+
+        const startIdx = (page - 1) * datasetLimit + 1;
+        const endIdx = Math.min(page * datasetLimit, json.total);
+        document.getElementById('ds-page-info').textContent = `Showing records ${startIdx.toLocaleString()} - ${endIdx.toLocaleString()} of ${json.total.toLocaleString()}`;
+
+        document.getElementById('ds-btn-prev').disabled = page <= 1;
+        document.getElementById('ds-btn-next').disabled = page >= datasetTotalPages;
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#f87171; padding:24px;">Failed to fetch records.</td></tr>`;
+      }
+    }
+
+    function changeDatasetPage(delta) {
+      const newPage = datasetPage + delta;
+      if (newPage >= 1 && newPage <= datasetTotalPages) {
+        fetchDataset(newPage);
+      }
+    }
+
+    // Export Dataset to CSV
+    async function exportFilteredCSV() {
+      showToast('Generating CSV file for download...');
+      window.open('/crop_yield.csv', '_blank');
+    }
+
+    // Export Dataset to JSON
+    async function exportFilteredJSON() {
+      const search = encodeURIComponent(document.getElementById('ds-search').value || '');
+      const res = await fetch(`/api/dataset?page=1&limit=100&search=${search}`);
+      const json = await res.json();
+      const blob = new Blob([JSON.stringify(json.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `crop-yield-optimization-export.json`;
+      a.click();
+      showToast('JSON export downloaded successfully.');
+    }
+
+    // Load Prediction History
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/metrics');
+        const { history } = await res.json();
+        const tbody = document.getElementById('history-tbody');
+        if (!history || !history.length) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-dim);">No predictions recorded yet. Run a simulation in AI Yield Studio!</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = history.map(h => `
+          <tr>
+            <td><span style="font-size:11px; color:var(--text-muted);">${h.Timestamp}</span></td>
+            <td><strong>${h.Crop}</strong></td>
+            <td>${h.State}</td>
+            <td><span class="tag-pill">${h.Season}</span></td>
+            <td>${h.Area} Ha</td>
+            <td>${h.Annual_Rainfall} mm</td>
+            <td><strong style="color:var(--emerald-light);">${h.Predicted_Yield} Q/Ha</strong></td>
+            <td>${h.Total_Production ? h.Total_Production.toLocaleString() + ' Q' : '-'}</td>
+            <td><span style="font-size:11px; color:#38bdf8;">${h.Climate_Risk || 'Optimal'}</span></td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        console.error("Failed to load history:", err);
+      }
+    }
+
+    // Clear Prediction History
+    async function clearHistory() {
+      if (!confirm('Are you sure you want to clear the prediction history audit log?')) return;
+      await fetch('/api/history/clear', { method: 'POST' });
+      loadHistory();
+      showToast('Audit trail cleared.');
+    }
+
+    // Load MLOps Metrics
+    async function loadMetrics() {
+      try {
+        const res = await fetch('/api/metrics');
+        const { metrics } = await res.json();
+        if (metrics) {
+          document.getElementById('m-r2').textContent = `${metrics.R2_Percentage ?? 98.03}%`;
+          document.getElementById('m-mae').textContent = `${metrics.MAE ?? 6.9126} Q/Ha`;
+          document.getElementById('m-rmse').textContent = `${metrics.RMSE ?? 101.3401}`;
+        }
+      } catch (err) {
+        console.error("Failed to load metrics:", err);
+      }
+    }
+
+    // Copy Code Helper
+    function copyCode(id) {
+      const code = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(code);
+      showToast('Copied code snippet to clipboard!');
+    }
+
+    // Startup on window load
+    window.addEventListener('DOMContentLoaded', () => {
+      init();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "crop-yield-and-optimization",
+  "version": "2.4.0",
+  "description": "Crop Yield and Optimization Platform powered by Random Forest ML and Node.js",
+  "main": "server.js",
+  "scripts": {
+    "train": "node train.js",
+    "start": "node server.js"
+  },
+  "keywords": [
+    "machine-learning",
+    "crop-yield-prediction",
+    "precision-agriculture",
+    "random-forest",
+    "nodejs",
+    "express",
+    "data-analytics",
+    "chartjs"
+  ],
+  "author": "Aman Mishra",
+  "license": "MIT",
+  "dependencies": {
+    "csv-parser": "^3.2.1",
+    "express": "^4.22.3",
+    "ml-random-forest": "^2.1.0"
+  }
+}

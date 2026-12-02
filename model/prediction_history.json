@@ -1,0 +1,74 @@
+[
+  {
+    "Timestamp": "30/11/2026, 7:51:39 pm",
+    "Crop": "Arhar/Tur",
+    "Crop_Year": 2019,
+    "Season": "Summer",
+    "State": "Chhattisgarh",
+    "Area": 155,
+    "Annual_Rainfall": 900,
+    "Fertilizer": 3971,
+    "Pesticide": 35,
+    "Predicted_Yield": 9.7627
+  },
+  {
+    "Timestamp": "30/11/2026, 7:47:46 pm",
+    "Crop": "Banana",
+    "Crop_Year": 2019,
+    "Season": "Whole Year",
+    "State": "Delhi",
+    "Area": 150,
+    "Annual_Rainfall": 1000,
+    "Fertilizer": 4978,
+    "Pesticide": 42,
+    "Predicted_Yield": 49.5839
+  },
+  {
+    "Timestamp": "30/11/2026, 7:47:21 pm",
+    "Crop": "Cotton(lint)",
+    "Crop_Year": 2023,
+    "Season": "Whole Year",
+    "State": "Bihar",
+    "Area": 150,
+    "Annual_Rainfall": 1000,
+    "Fertilizer": 5000,
+    "Pesticide": 42,
+    "Predicted_Yield": 2.6309
+  },
+  {
+    "Timestamp": "30/11/2026, 7:47:14 pm",
+    "Crop": "Cotton(lint)",
+    "Crop_Year": 2023,
+    "Season": "Whole Year",
+    "State": "Bihar",
+    "Area": 150,
+    "Annual_Rainfall": 1000,
+    "Fertilizer": 5000,
+    "Pesticide": 50,
+    "Predicted_Yield": 2.6309
+  },
+  {
+    "Timestamp": "30/11/2026, 7:47:13 pm",
+    "Crop": "Cotton(lint)",
+    "Crop_Year": 2023,
+    "Season": "Whole Year",
+    "State": "Bihar",
+    "Area": 150,
+    "Annual_Rainfall": 1000,
+    "Fertilizer": 5000,
+    "Pesticide": 50,
+    "Predicted_Yield": 2.6309
+  },
+  {
+    "Timestamp": "30/11/2026, 7:41:49 pm",
+    "Crop": "Arecanut",
+    "Crop_Year": 2020,
+    "Season": "Autumn",
+    "State": "Andhra Pradesh",
+    "Area": 100,
+    "Annual_Rainfall": 1000,
+    "Fertilizer": 5000,
+    "Pesticide": 50,
+    "Predicted_Yield": 2.6494
+  }
+]

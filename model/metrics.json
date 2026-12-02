@@ -1,0 +1,8 @@
+{
+  "MAE": 6.9126,
+  "RMSE": 101.3401,
+  "R2_Score": 0.9803,
+  "R2_Percentage": 98.03,
+  "Training_Records": 15751,
+  "Testing_Records": 3938
+}
